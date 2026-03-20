@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
-  Search, CheckCircle2, ClipboardCheck, Star, Info, Send
+  Search, CheckCircle2, ClipboardCheck, Star, Info, Send, X, MessageCircle,
+  ChevronLeft, ChevronRight
 } from 'lucide-react';
 
 const REGIONS = ['AMHARA', 'OROMIA', 'TIGRAY', 'SNNPR', 'NATIONAL'];
@@ -13,6 +14,9 @@ export default function TestUI({ t, isDark }) {
 
   const [currentPage, setCurrentPage] = useState(1);
   const [questionStatusMap, setQuestionStatusMap] = useState({});
+  const [questionTimeMap, setQuestionTimeMap] = useState({});
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedChat, setSelectedChat] = useState(null);
 
   const UNIQUE_TITLES = Array.from(new Set(t.mockQuestions || []));
   const questionsList = UNIQUE_TITLES.map((title, i) => {
@@ -21,13 +25,13 @@ export default function TestUI({ t, isDark }) {
       id: id,
       title: title,
       subtitle: `${REGIONS[i % REGIONS.length]} • ${TOPICS[i % TOPICS.length]}`,
-      time: `10:${(25 + (i % 30)).toString().padStart(2, '0')} AM`,
+      time: questionTimeMap[id] || `March ${19 - (i % 7)}, 2026, 10:${(25 + (i % 30)).toString().padStart(2, '0')} AM`,
       status: questionStatusMap[id] || (i % 4 === 0 ? 'done' : 'pending')
     };
   });
 
   const totalSolved = questionsList.filter(q => q.status === 'done').length;
-  const ITEMS_PER_PAGE = 10;
+  const ITEMS_PER_PAGE = 8;
 
   const [chats, setChats] = useState({
     1: [
@@ -43,6 +47,11 @@ export default function TestUI({ t, isDark }) {
       ...prev,
       [activeTab]: typeof updater === 'function' ? updater(prev[activeTab] || []) : updater
     }));
+  };
+
+  const openChatModal = (q) => {
+    setSelectedChat(q);
+    setIsModalOpen(true);
   };
 
   const handleSelectQuestion = (q) => {
@@ -97,8 +106,13 @@ export default function TestUI({ t, isDark }) {
       })
     );
 
-    // Set question status to 'done' in the left sidebar dynamically
+    // Set question status and time in the left sidebar dynamically
+    const now = new Date();
+    const dateStr = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).format(now);
+    const timeStr = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true });
+    const fullTimeStr = `${dateStr}, ${timeStr}`;
     setQuestionStatusMap(prev => ({ ...prev, [activeTab]: 'done' }));
+    setQuestionTimeMap(prev => ({ ...prev, [activeTab]: fullTimeStr }));
 
     // Reset evaluate form
     setRating(0);
@@ -171,11 +185,10 @@ export default function TestUI({ t, isDark }) {
       {/* Left Sidebar - Test Questions */}
       <aside className="sidebar">
         <div className="sidebar-header">
-          <div className="status-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+          <div className="status-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
             <h2 className="sidebar-title">{t.testQuestions}</h2>
-            <div className="text-secondary font-bold" style={{ fontSize: '0.75rem', display: 'flex', gap: '4px' }}>
-              <span>Status:</span>
-              <span className="text-muted">{totalSolved}/{questionsList.length}</span>
+            <div className="status-badge" style={{ background: 'var(--bg-table)', padding: '4px 10px', borderRadius: '12px', fontSize: '11px', color: 'var(--text-secondary)', fontWeight: '800', border: '1px solid var(--border-light)', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
+              Status: <span style={{ color: '#10b981' }}>{totalSolved}</span>/{questionsList.length}
             </div>
           </div>
 
@@ -209,7 +222,7 @@ export default function TestUI({ t, isDark }) {
           ))}
         </div>
 
-        <div className="questions-list">
+        <div className="questions-list" style={{ marginTop: '1rem' }}>
           {paginatedList.map((q) => (
             <div
               key={q.id}
@@ -222,7 +235,14 @@ export default function TestUI({ t, isDark }) {
                 <span className="q-subtitle">{q.subtitle}</span>
                 <span className="q-time">{q.time}</span>
               </div>
-              <div className="status-icon">
+              <div className="status-icon" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <button 
+                  className="action-btn-small" 
+                  onClick={(e) => { e.stopPropagation(); openChatModal(q); }}
+                  style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#94a3b8', display: 'flex', padding: 0 }}
+                >
+                  <MessageCircle size={14} />
+                </button>
                 {q.status === 'done' ? (
                   <CheckCircle2 size={16} color="#22c55e" strokeWidth={2.5} />
                 ) : (
@@ -238,60 +258,104 @@ export default function TestUI({ t, isDark }) {
             <div className="text-xs text-secondary font-medium" style={{ fontSize: '0.75rem', textAlign: 'center' }}>
               {t.showing} <strong>{(currentPage - 1) * ITEMS_PER_PAGE + 1}</strong> {t.to} <strong>{Math.min(currentPage * ITEMS_PER_PAGE, filteredList.length)}</strong> {t.of} <strong>{filteredList.length}</strong> {t.entries}
             </div>
-          </div>
-
-          <div className="pagination-controls" style={{ display: 'flex', justifyContent: 'center', gap: '4px', width: '100%', flexWrap: 'wrap' }}>
+          </div>          <div className="pagination-controls" style={{ display: 'flex', justifyContent: 'center', gap: '2px', width: '100%', flexWrap: 'nowrap', alignItems: 'center' }}>
             <button
               className="page-btn"
               disabled={currentPage === 1}
               onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-              style={{ padding: '6px 8px', fontSize: '0.75rem' }}
+              style={{ padding: '6px', fontSize: '0.75rem', display: 'flex', alignItems: 'center' }}
+              title={t.previous}
             >
-              {t.previous}
+              <ChevronLeft size={16} />
             </button>
 
-            {Array.from({ length: Math.min(3, totalPages) }, (_, i) => {
-              const pageNum = i + 1;
-              return (
+            {(() => {
+              const pages = [];
+              const threshold = 7;
+              
+              if (totalPages <= threshold) {
+                for (let i = 1; i <= totalPages; i++) pages.push(i);
+              } else {
+                for (let i = 1; i <= 5; i++) pages.push(i);
+              }
+
+              return pages.map((p) => (
                 <button
-                  key={pageNum}
-                  className={`page-btn ${currentPage === pageNum ? 'active' : ''}`}
-                  onClick={() => setCurrentPage(pageNum)}
+                  key={p}
+                  className={`page-btn ${currentPage === p ? 'active' : ''}`}
+                  onClick={() => setCurrentPage(p)}
                   style={{
-                    padding: '6px 10px',
+                    padding: '6px',
+                    minWidth: '28px',
                     fontSize: '0.75rem',
-                    ...(currentPage === pageNum ? { backgroundColor: '#10b981', color: 'white', borderColor: '#10b981' } : { backgroundColor: 'var(--bg-top-nav)', color: 'var(--text-primary)', borderColor: 'var(--border-light)' })
+                    ...(currentPage === p ? { backgroundColor: '#10b981', color: 'white', borderColor: '#10b981' } : { backgroundColor: 'var(--bg-top-nav)', color: 'var(--text-primary)', borderColor: 'var(--border-light)' })
                   }}
                 >
-                  {pageNum}
+                  {p}
                 </button>
-              );
-            })}
+              ));
+            })()}
 
-            {totalPages > 3 && (
-              <>
-                <button className="page-btn" style={{ color: '#94a3b8', border: 'none', padding: '6px', fontSize: '0.75rem' }}>...</button>
+            {totalPages > 7 && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '2px', flexWrap: 'nowrap' }}>
+                <input
+                  type="number"
+                  min="1"
+                  max={totalPages}
+                  placeholder="..."
+                  style={{
+                    width: '32px',
+                    height: '28px',
+                    borderRadius: '4px',
+                    border: '1px solid var(--border-light)',
+                    textAlign: 'center',
+                    fontSize: '0.7rem',
+                    background: 'var(--bg-top-nav)',
+                    color: 'var(--text-primary)',
+                    padding: '0 2px'
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      const val = parseInt(e.target.value);
+                      if (val >= 1 && val <= totalPages) {
+                        setCurrentPage(val);
+                        e.target.value = '';
+                      }
+                    }
+                  }}
+                />
+                {currentPage > 5 && currentPage < totalPages && (
+                  <button 
+                    className="page-btn active"
+                    style={{ padding: '6px', minWidth: '28px', fontSize: '0.75rem', backgroundColor: '#10b981', color: 'white', borderColor: '#10b981' }}
+                  >
+                    {currentPage}
+                  </button>
+                )}
+                <span style={{ color: '#94a3b8', fontSize: '0.7rem' }}>..</span>
                 <button
                   className={`page-btn ${currentPage === totalPages ? 'active' : ''}`}
                   onClick={() => setCurrentPage(totalPages)}
                   style={{
-                    padding: '6px 10px',
+                    padding: '6px',
+                    minWidth: '28px',
                     fontSize: '0.75rem',
-                    ...(currentPage === totalPages ? { backgroundColor: '#10b981', color: 'white', borderColor: '#10b981' } : {})
+                    ...(currentPage === totalPages ? { backgroundColor: '#10b981', color: 'white', borderColor: '#10b981' } : { backgroundColor: 'var(--bg-top-nav)', color: 'var(--text-primary)', borderColor: 'var(--border-light)' })
                   }}
                 >
                   {totalPages}
                 </button>
-              </>
+              </div>
             )}
 
             <button
               className="page-btn"
               disabled={currentPage === totalPages}
               onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-              style={{ padding: '6px 8px', fontSize: '0.75rem' }}
+              style={{ padding: '6px', fontSize: '0.75rem', display: 'flex', alignItems: 'center' }}
+              title={t.next}
             >
-              {t.next}
+              <ChevronRight size={16} />
             </button>
           </div>
         </div>
@@ -318,14 +382,21 @@ export default function TestUI({ t, isDark }) {
                     <div className="bot-avatar">AI</div>
                     <div className="bot-name">{t.botResponseHeader || 'BOT RESPONSE'}</div>
                   </div>
-                  <div className="bubble bot" style={{ marginBottom: '1rem', width: '100%', backgroundColor: isDark ? '#1e293b' : '#f8fafc' }}>
+                  <div className="bubble bot" style={{ marginBottom: '1rem', width: '100%', backgroundColor: 'var(--bg-textarea)', border: '1px solid var(--border-light)' }}>
                     {msg.qIndex !== undefined ? t.mockAnswers[msg.qIndex] : msg.text}
                   </div>
 
                   {msg.feedbacks && msg.feedbacks.map(fb => (
                     <div key={fb.id} className="chat-row user" style={{ marginTop: '0.5rem', marginBottom: '1rem', alignSelf: 'flex-start', width: '100%' }}>
                       <div className="chat-label" style={{ color: '#10b981', alignSelf: 'flex-start' }}>SUBMITTED FEEDBACK</div>
-                      <div className="bubble" style={{ backgroundColor: isDark ? 'rgba(16, 185, 129, 0.1)' : '#ecfdf5', border: `1px solid ${isDark ? '#065f46' : '#10b981'}`, color: isDark ? '#34d399' : '#065f46', borderRadius: '4px 16px 16px 16px', maxWidth: '80%' }}>
+                      <div className="bubble" style={{
+                        backgroundColor: '#ecfdf5',
+                        border: '1px solid #10b981',
+                        color: '#059669',
+                        borderRadius: '4px 16px 16px 16px',
+                        maxWidth: '80%',
+                        fontWeight: '700'
+                      }}>
                         {fb.text}
                       </div>
                     </div>
@@ -333,51 +404,38 @@ export default function TestUI({ t, isDark }) {
 
                   {msg.showEvaluate && (
                     <div className="evaluate-box">
-                      <div className="evaluate-header" style={{ marginBottom: '16px' }}>
+                      <div className="evaluate-header">
                         <div className="eval-icon-box">
                           <ClipboardCheck size={14} strokeWidth={3} />
                         </div>
-                        <div className="eval-title" style={{ fontSize: '16px', fontWeight: '900' }}>{t.evalTitle || 'EVALUATE THIS RESPONSE'}</div>
+                        <div className="eval-title">{t.evalTitle || 'EVALUATE THIS RESPONSE'}</div>
                       </div>
 
-                      <div className="star-rating" style={{ marginBottom: rating > 0 && rating < 5 ? '24px' : '0' }}>
+                      <div className={`star-rating ${rating > 0 && rating < 5 ? 'active-rating' : ''}`}>
                         {[1, 2, 3, 4, 5].map((star) => (
                           <Star
                             key={star}
                             size={32}
-                            color={rating >= star ? '#facc15' : (isDark ? '#475569' : '#e2e8f0')}
-                            fill={rating >= star ? '#facc15' : 'transparent'}
-                            style={{ cursor: 'pointer', marginRight: '4px' }}
+                            className={`star-icon ${rating >= star ? 'filled' : ''}`}
                             onClick={() => setRating(star)}
                           />
                         ))}
-                        <span className="star-label" style={{ fontSize: '14px', marginLeft: '16px', color: '#64748b', fontWeight: '800' }}>
+                        <span className="star-label">
                           {rating > 0 ? `${rating} OUT OF 5` : ''}
                         </span>
                       </div>
 
                       {rating > 0 && rating < 5 && (
                         <>
-                          <div className="issue-section" style={{ marginBottom: '16px' }}>
-                            <div style={{ fontSize: '11px', fontWeight: '800', color: '#94a3b8', marginBottom: '12px', letterSpacing: '0.05em' }}>
+                          <div className="issue-section">
+                            <div className="issue-label">
                               DID YOU NOTICE ANY ISSUES? (OPTIONAL)
                             </div>
-                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                            <div className="issue-tags">
                               {['INACCURATE INFO', 'GRAMMAR/SPELLING', 'INAPPROPRIATE TONE', 'BAD VOICE SYNTH', 'POOR AMHARIC TRANSLATION'].map(issue => (
                                 <button
                                   key={issue}
-                                  style={{
-                                    padding: '6px 14px',
-                                    borderRadius: '9999px',
-                                    border: `1px solid ${selectedIssues.includes(issue) ? '#3b82f6' : 'var(--border-light)'}`,
-                                    background: selectedIssues.includes(issue) ? (isDark ? '#1e3a8a' : '#eff6ff') : 'var(--bg-top-nav)',
-                                    color: selectedIssues.includes(issue) ? (isDark ? '#93c5fd' : '#2563eb') : 'var(--text-secondary)',
-                                    fontSize: '11px',
-                                    fontWeight: '800',
-                                    cursor: 'pointer',
-                                    transition: 'all 0.2s',
-                                    letterSpacing: '0.02em'
-                                  }}
+                                  className={`issue-tag ${selectedIssues.includes(issue) ? 'active' : ''}`}
                                   onClick={() => toggleIssue(issue)}
                                 >
                                   {issue}
@@ -386,20 +444,9 @@ export default function TestUI({ t, isDark }) {
                             </div>
                           </div>
 
-                          <div style={{ marginBottom: '16px' }}>
+                          <div className="notes-section">
                             <textarea
-                              style={{
-                                width: '100%',
-                                height: '100px',
-                                padding: '12px 16px',
-                                borderRadius: '8px',
-                                border: '1px solid var(--border-light)',
-                                resize: 'none',
-                                fontSize: '14px',
-                                color: 'var(--text-primary)',
-                                fontFamily: 'inherit',
-                                backgroundColor: 'var(--bg-textarea)'
-                              }}
+                              className="notes-textarea"
                               placeholder="Add specific notes or corrections..."
                               value={notes}
                               onChange={(e) => setNotes(e.target.value)}
@@ -409,7 +456,7 @@ export default function TestUI({ t, isDark }) {
                       )}
 
                       {rating > 0 && (
-                        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px' }}>
+                        <div className="submit-actions">
                           <button
                             className="submit-next-btn"
                             style={{
@@ -468,6 +515,77 @@ export default function TestUI({ t, isDark }) {
           </div>
         </div>
       </section>
+
+      {/* Chat Log Modal */}
+      {isModalOpen && selectedChat && (
+        <div className="modal-overlay" onClick={() => setIsModalOpen(false)}>
+          <div className="chat-log-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div className="modal-header-left">
+                <div className="modal-icon-circle">
+                  <MessageCircle size={24} />
+                </div>
+                <div className="modal-title-group">
+                  <h2>TEST CHAT LOG</h2>
+                  <p>USER • {selectedChat.time}</p>
+                </div>
+              </div>
+              <button className="modal-close-btn" onClick={() => setIsModalOpen(false)}>
+                <X size={24} />
+              </button>
+            </div>
+            
+            <div className="modal-body">
+              <div className="chat-log-bubble-user">
+                <div className="chat-log-user-info">
+                  <span>USER</span>
+                  <div className="chat-log-user-avatar" style={{ background: '#e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 'bold' }}>U</div>
+                </div>
+                <div className="user-bubble-content">
+                  {selectedChat.title}
+                </div>
+              </div>
+
+              <div className="chat-log-bubble-ai">
+                <div className="chat-log-ai-label">
+                  <div className="ai-icon-small">AI</div>
+                  <span className="ai-label-text">AGRIBOT RESPONSE</span>
+                </div>
+                <div className="ai-bubble-content">
+                  Based on the telemetry for your current crop, you should ensure proper nitrogen levels and soil moisture during planting. 
+                  Would you like a specific fertilization schedule?
+                </div>
+              </div>
+
+              <div className="chat-log-bubble-user" style={{ marginTop: '1.5rem' }}>
+                <div className="chat-log-user-info">
+                  <span>USER</span>
+                  <div className="chat-log-user-avatar" style={{ background: '#e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 'bold' }}>U</div>
+                </div>
+                <div className="user-bubble-content">
+                  Yes, please provide the schedule for the next 4 weeks.
+                </div>
+              </div>
+
+              <div className="chat-log-bubble-ai">
+                <div className="chat-log-ai-label">
+                  <div className="ai-icon-small">AI</div>
+                  <span className="ai-label-text">AGRIBOT RESPONSE</span>
+                </div>
+                <div className="ai-bubble-content">
+                  This is a real-time response based on telemetry. For the next 4 weeks, apply Urea at 100kg/ha in Week 2, and ensure irrigation every 4-5 days if no rainfall occurs.
+                </div>
+              </div>
+            </div>
+
+            <div className="modal-footer" style={{ padding: '20px 30px', justifyContent: 'flex-end' }}>
+              <div className="meta-pill">
+                TEXT • AMHARIC
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
