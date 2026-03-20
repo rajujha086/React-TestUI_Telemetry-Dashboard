@@ -49,7 +49,8 @@
   --bg-table-hover: #1f2937;
   --bg-card: #1B2939;
   --bg-sidebar-footer: #1B2939;
-  --bg-evaluate-box: #ffffff; /* Keep evaluation box white as requested previously */
+  --bg-evaluate-box: #ffffff;
+  /* Keep evaluation box white as requested previously */
   --bg-chat-input-container: #111827;
   --bg-chat-input: #1f2937;
   --bg-active-item: rgba(16, 185, 129, 0.1);
@@ -122,7 +123,9 @@ input {
 
 /* Responsive Design */
 @media (max-width: 1200px) {
-  .dashboard-inner, .testui-content {
+
+  .dashboard-inner,
+  .testui-content {
     max-width: 100%;
   }
 }
@@ -131,7 +134,7 @@ input {
   .sidebar {
     width: 300px;
   }
-  
+
   .metrics-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -265,7 +268,7 @@ input {
     gap: 0.75rem;
   }
 
-  .header-actions > div {
+  .header-actions>div {
     flex: 1;
     min-width: 140px;
   }
@@ -291,7 +294,7 @@ input {
   .search-input {
     width: 100% !important;
   }
-  
+
   .data-table-container {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -302,7 +305,7 @@ input {
   .data-table {
     min-width: 800px;
   }
-  
+
   .pagination {
     flex-direction: column;
     gap: 1.5rem;
@@ -315,20 +318,22 @@ input {
     flex-direction: column;
     align-items: center;
   }
-  
+
   .nav-controls {
     flex-direction: row;
     justify-content: space-between;
   }
 
-  .dropdown-btn span, .dropdown-btn div {
-    display: none; /* Hide 'Voice Mode' text if needed or just simplify */
+  .dropdown-btn span,
+  .dropdown-btn div {
+    display: none;
+    /* Hide 'Voice Mode' text if needed or just simplify */
   }
 
   .metrics-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .metric-value {
     font-size: 2rem;
   }
@@ -544,7 +549,7 @@ input {
 .nav-link.active {
   color: var(--border-active-item);
   background-color: var(--bg-card);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
 }
 
 .nav-controls {
@@ -565,7 +570,7 @@ input {
   color: var(--text-primary);
   font-size: 0.9rem;
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   transition: all 0.2s;
   cursor: pointer;
   white-space: nowrap;
@@ -591,7 +596,7 @@ input {
   padding: 4px;
   border-radius: 14px;
   height: 44px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 .toggle-btn {
@@ -622,7 +627,7 @@ input {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   transition: all 0.2s;
   color: var(--text-secondary);
 }
@@ -633,27 +638,29 @@ input {
 }
 
 .dark .nav-links-wrapper {
-  background: rgba(255,255,255,0.1);
-  border-color: rgba(255,255,255,0.2);
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .dark .nav-link:not(.active) {
-  color: rgba(255,255,255,0.7);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .dark .nav-link.active {
-  background-color: rgba(255,255,255,0.15);
+  background-color: rgba(255, 255, 255, 0.15);
   color: var(--accent-green);
 }
 
-.dark .dropdown-btn, .dark .toggle-group, .dark .btn-icon.theme-toggle {
-  background: rgba(255,255,255,0.1);
-  border-color: rgba(255,255,255,0.2);
+.dark .dropdown-btn,
+.dark .toggle-group,
+.dark .btn-icon.theme-toggle {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
   color: #ffffff;
 }
 
 .dark .toggle-btn:not(.active) {
-  color: rgba(255,255,255,0.7);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 /* ---------------------- DASHBOARD CONTENT ---------------------- */
@@ -715,18 +722,19 @@ input {
   padding: 4px;
 }
 
-.header-actions > div {
-  position: relative; /* Ensure the dropdown aligns with the button parent */
+.header-actions>div {
+  position: relative;
+  /* Ensure the dropdown aligns with the button parent */
 }
 
 /* Align download dropdown to button width */
-.header-actions > div:last-child .dropdown-menu {
+.header-actions>div:last-child .dropdown-menu {
   width: 100%;
   min-width: unset;
 }
 
 /* Align date dropdown to button width */
-.header-actions > div:first-child .dropdown-menu {
+.header-actions>div:first-child .dropdown-menu {
   width: 100%;
   min-width: unset;
 }
@@ -765,7 +773,8 @@ input {
   font-weight: 600;
   font-size: 0.875rem;
   transition: filter 0.2s;
-  width: 160px; /* Set a fixed width */
+  width: 160px;
+  /* Set a fixed width */
   white-space: nowrap;
 }
 
@@ -1421,7 +1430,7 @@ input {
     position: relative !important;
     display: block !important;
     height: auto !important;
-    min-height: 850px !important;
+    min-height: 880px !important;
     max-height: none !important;
     margin-bottom: 2rem !important;
     border-right: none !important;
@@ -1541,8 +1550,13 @@ input {
 }
 
 @keyframes modalFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .chat-log-modal {
@@ -1556,8 +1570,15 @@ input {
 }
 
 @keyframes modalScaleIn {
-  from { transform: scale(0.9) translateY(20px); opacity: 0; }
-  to { transform: scale(1) translateY(0); opacity: 1; }
+  from {
+    transform: scale(0.9) translateY(20px);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
 }
 
 .modal-header {
@@ -1940,7 +1961,7 @@ input {
   .evaluate-box {
     padding: 1rem;
   }
-  
+
   .star-label {
     width: 100%;
     margin-left: 0;
